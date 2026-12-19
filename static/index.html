@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-LLm Gateway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <h1>Multi-LLm Gateway</h1>
+      <p>One endpoint, two models. Gemini answers first; if it fails, Ollama takes over.</p>
+    </header>
+
+    <section class="track" id="track" data-route="idle" aria-label="Route of the last request">
+      <div class="node" id="node-request" data-state="done">
+        <span class="node-name">Your query</span>
+        <span class="node-role">Gateway</span>
+        <span class="node-meta" id="meta-request">Waiting for a query</span>
+      </div>
+      <div class="link" aria-hidden="true"></div>
+      <div class="node" id="node-gemini" data-state="idle">
+        <span class="node-name">Gemini</span>
+        <span class="node-role">Primary</span>
+        <span class="node-meta">Not used yet</span>
+      </div>
+      <div class="link fallback-link" id="link-fallback" aria-hidden="true"><span>fallback</span></div>
+      <div class="node" id="node-ollama" data-state="idle">
+        <span class="node-name">Ollama</span>
+        <span class="node-role">Fallback</span>
+        <span class="node-meta">Not used yet</span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <main>
+        <div class="messages" id="messages" aria-live="polite">
+          <div class="empty" id="empty">
+            Ask anything. You don't choose a provider; the gateway picks one and shows you the route above.
+          </div>
+        </div>
+        <form class="composer" id="composer">
+          <label class="sr-only" for="prompt">Your query</label>
+          <textarea id="prompt" rows="2" maxlength="8000" placeholder="Type your query. Enter sends, Shift+Enter adds a line."></textarea>
+          <button type="submit" id="send">Send query</button>
+        </form>
+      </main>
+
+      <aside>
+        <section>
+          <h2>Providers</h2>
+          <ul class="providers" id="providers">
+            <li><span class="dot" data-ok="unknown"></span><span>Gemini</span><small>Checking…</small></li>
+            <li><span class="dot" data-ok="unknown"></span><span>Ollama</span><small>Checking…</small></li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Usage</h2>
+          <dl class="stats">
+            <div><dt>Requests</dt><dd id="s-total">0</dd></div>
+            <div><dt>Success rate</dt><dd id="s-rate">–</dd></div>
+            <div><dt>Used fallback</dt><dd id="s-fallback">0</dd></div>
+            <div><dt>Avg response</dt><dd id="s-latency">–</dd></div>
+          </dl>
+          <table class="mini" id="provider-table">
+            <thead><tr><th>Provider</th><th>Answered</th><th>Failed</th><th>Avg time</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>Test the fallback</h2>
+          <label class="switch">
+            <input type="checkbox" id="sim-gemini">
+            <span>Simulate a Gemini outage</span>
+          </label>
+          <p class="hint">Turn this on and send a query to watch Ollama take over.</p>
+          <button type="button" class="ghost" id="reset">Clear usage data</button>
+        </section>
+      </aside>
+    </div>
+
+    <section class="log">
+      <h2>Recent requests</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Time</th><th>Query</th><th>Answered by</th><th>Total time</th><th>Route</th></tr>
+          </thead>
+          <tbody id="log-body">
+            <tr><td colspan="5" class="muted">No requests yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
